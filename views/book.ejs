@@ -1,0 +1,63 @@
+<%- include('partials/header', { pageTitle: book.title }) %>
+
+<div class="book-detail">
+  <div class="book-detail__sidebar">
+    <div class="book-detail__cover">
+      <img
+        src="<%= book.cover_url || '/images/no-cover.svg' %>"
+        alt="Cover of <%= book.title %>"
+        onerror="this.src='/images/no-cover.svg'"
+      />
+    </div>
+
+    <% if (book.rating) { %>
+      <div class="book-detail__rating">
+        <span class="rating-big"><%= book.rating %></span>
+        <span class="rating-big-denom">/ 10</span>
+      </div>
+    <% } %>
+
+    <% if (book.date_read) { %>
+      <p class="book-detail__meta">
+        📅 Read <strong><%= new Date(book.date_read).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></strong>
+      </p>
+    <% } %>
+
+    <% if (book.isbn) { %>
+      <p class="book-detail__meta">ISBN: <code><%= book.isbn %></code></p>
+    <% } %>
+
+    <!-- Action buttons -->
+    <div class="book-detail__actions">
+      <a href="/edit/<%= book.id %>" class="btn btn--secondary">✏️ Edit</a>
+      <form action="/delete/<%= book.id %>" method="POST" onsubmit="return confirmDelete()">
+        <button type="submit" class="btn btn--danger">🗑 Delete</button>
+      </form>
+    </div>
+
+    <a href="/" class="btn btn--ghost">← Back to all books</a>
+  </div>
+
+  <div class="book-detail__main">
+    <h1 class="book-detail__title"><%= book.title %></h1>
+    <p class="book-detail__author">by <%= book.author %></p>
+
+    <% if (book.summary) { %>
+      <blockquote class="book-detail__summary">
+        <%= book.summary %>
+      </blockquote>
+    <% } %>
+
+    <% if (book.notes) { %>
+      <div class="book-detail__notes">
+        <h2>My Notes</h2>
+        <!-- Render notes as plain text with preserved line breaks -->
+        <div class="notes-content"><%= book.notes %></div>
+      </div>
+    <% } else { %>
+      <p class="no-notes">No notes yet. <a href="/edit/<%= book.id %>">Add some →</a></p>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
