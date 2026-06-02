@@ -1,0 +1,203 @@
+<%- include('partials/header', { pageTitle: book ? 'Edit Book' : 'Add Book' }) %>
+
+<div class="form-page">
+  <div class="form-page__header">
+    <h1><%= book ? '✏️ Edit Book' : '📖 Add a Book' %></h1>
+    <a href="<%= book ? '/book/' + book.id : '/' %>" class="btn btn--ghost">← Cancel</a>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert--error"><%= error %></div>
+  <% } %>
+
+  <!-- ── Open Library Search (only on Add form) ───────────── -->
+  <% if (!book) { %>
+    <div class="search-section">
+      <h2>Search for a book <span class="optional">(optional — to auto-fill details)</span></h2>
+      <form action="/add/search" method="GET" class="search-form">
+        <input
+          type="text"
+          name="title"
+          placeholder="Search Open Library by title…"
+          class="input"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn--primary">Search</button>
+      </form>
+
+      <% if (searchResults && searchResults.length > 0) { %>
+        <div class="search-results">
+          <p class="search-hint">Click a result to pre-fill the form below:</p>
+          <div class="result-cards">
+            <% searchResults.forEach(r => { %>
+              <button
+                type="button"
+                class="result-card"
+                onclick="fillForm(
+                  `<%= r.title.replace(/`/g,'') %>`,
+                  `<%= r.author.replace(/`/g,'') %>`,
+                  `<%= r.isbn || '' %>`,
+                  `<%= r.olid || '' %>`
+                )"
+              >
+                <% if (r.coverUrl) { %>
+                  <img src="<%= r.coverUrl %>" alt="<%= r.title %>" onerror="this.style.display='none'" />
+                <% } else { %>
+                  <div class="result-card__no-cover">?</div>
+                <% } %>
+                <div class="result-card__info">
+                  <strong><%= r.title %></strong>
+                  <span><%= r.author %></span>
+                  <% if (r.year) { %><span class="year"><%= r.year %></span><% } %>
+                </div>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+      <% } else if (searchResults && searchResults.length === 0) { %>
+        <p class="search-empty">No results found. Fill in the form manually below.</p>
+      <% } %>
+    </div>
+  <% } %>
+
+  <!-- ── Book Form ─────────────────────────────────────────── -->
+  <form
+    action="<%= book ? '/edit/' + book.id : '/add' %>"
+    method="POST"
+    class="book-form"
+    id="bookForm"
+  >
+    <div class="form-grid">
+      <div class="form-group form-group--wide">
+        <label for="title">Title <span class="required">*</span></label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="input"
+          value="<%= book ? book.title : '' %>"
+          required
+          placeholder="e.g. Atomic Habits"
+        />
+      </div>
+
+      <div class="form-group form-group--wide">
+        <label for="author">Author <span class="required">*</span></label>
+        <input
+          type="text"
+          id="author"
+          name="author"
+          class="input"
+          value="<%= book ? book.author : '' %>"
+          required
+          placeholder="e.g. James Clear"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="isbn">ISBN <span class="optional">(for cover art)</span></label>
+        <input
+          type="text"
+          id="isbn"
+          name="isbn"
+          class="input"
+          value="<%= book ? (book.isbn || '') : '' %>"
+          placeholder="e.g. 9780735211292"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="olid">Open Library Edition ID <span class="optional">(fallback cover)</span></label>
+        <input
+          type="text"
+          id="olid"
+          name="olid"
+          class="input"
+          value="<%= book ? (book.olid || '') : '' %>"
+          placeholder="e.g. OL26331930M"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="rating">Rating <span class="optional">(1–10)</span></label>
+        <div class="rating-input-wrap">
+          <input
+            type="range"
+            id="ratingRange"
+            min="1"
+            max="10"
+            value="<%= book && book.rating ? book.rating : 7 %>"
+            oninput="document.getElementById('rating').value = this.value; document.getElementById('ratingDisplay').textContent = this.value"
+          />
+          <input
+            type="number"
+            id="rating"
+            name="rating"
+            class="input input--small"
+            min="1"
+            max="10"
+            value="<%= book ? (book.rating || '') : '' %>"
+            placeholder="7"
+            oninput="document.getElementById('ratingRange').value = this.value; document.getElementById('ratingDisplay').textContent = this.value"
+          />
+          <span id="ratingDisplay" class="rating-display"><%= book && book.rating ? book.rating : '–' %></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="date_read">Date Read</label>
+        <input
+          type="date"
+          id="date_read"
+          name="date_read"
+          class="input"
+          value="<%= book && book.date_read ? book.date_read.toISOString().split('T')[0] : '' %>"
+        />
+      </div>
+
+      <div class="form-group form-group--full">
+        <label for="summary">One-line Summary <span class="optional">(shown on book card)</span></label>
+        <input
+          type="text"
+          id="summary"
+          name="summary"
+          class="input"
+          value="<%= book ? (book.summary || '') : '' %>"
+          placeholder="The single most important idea from this book…"
+          maxlength="200"
+        />
+      </div>
+
+      <div class="form-group form-group--full">
+        <label for="notes">Notes <span class="optional">(your full thoughts, ideas, highlights)</span></label>
+        <textarea
+          id="notes"
+          name="notes"
+          class="input textarea"
+          rows="12"
+          placeholder="Write your notes here…"
+        ><%= book ? (book.notes || '') : '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary btn--lg">
+        <%= book ? 'Save Changes' : 'Add to Bookshelf' %>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Fill the form from a search result click
+  function fillForm(title, author, isbn, olid) {
+    document.getElementById('title').value  = title;
+    document.getElementById('author').value = author;
+    document.getElementById('isbn').value   = isbn;
+    document.getElementById('olid').value   = olid;
+    // Scroll down to form
+    document.getElementById('bookForm').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+
+<%- include('partials/footer') %>
