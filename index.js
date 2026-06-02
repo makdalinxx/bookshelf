@@ -234,6 +234,4 @@ app.use((req, res) => {
 });
 
 // ── Start server ─────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`📚 Bookshelf running at http://localhost:${PORT}`);
-});
+export default app;
