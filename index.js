@@ -60,6 +60,10 @@ async function searchOpenLibrary(title) {
   }
 }
 
+
+app.get("/test", (req, res) => {
+  res.send("Vercel working");
+});
 // ─────────────────────────────────────────────────────────────
 // ROUTES
 // ─────────────────────────────────────────────────────────────
