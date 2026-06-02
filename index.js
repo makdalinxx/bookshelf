@@ -4,6 +4,7 @@
 
 import express from "express";
 import pg from "pg";
+import dotenv from "dotenv";
 import axios from "axios";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -13,14 +14,14 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+dotenv.config();
 
 // ── Database connection ──────────────────────────────────────
 const db = new pg.Client({
-  user: "postgres",
-  host: "localhost",
-  database: "bookshelf",
-  password: "Makdalin",
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
 
 db.connect()
